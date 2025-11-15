@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Trashbin Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body class="bg-gray-100 text-gray-900">
+  <div class="flex h-screen">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white shadow-lg">
+      <div class="p-4 text-2xl font-bold text-blue-700">Smart Trashbin</div>
+      <nav class="mt-4 flex flex-col space-y-2 p-4">
+        <a href="#" onclick="showSection('dashboardSection', 'Dashboard')" class="hover:bg-blue-100 p-2 rounded">Dashboard</a>
+        <a href="#" onclick="showSection('trashSection', 'Trash Bins')" class="hover:bg-blue-100 p-2 rounded">Trash Bins</a>
+        <a href="#" onclick="showSection('routeSection', 'Trucks')" class="hover:bg-blue-100 p-2 rounded">Trucks</a>
+        <a href="#" onclick="showSection('reportsSection', 'Submit Complaints')" class="hover:bg-blue-100 p-2 rounded">Reports</a>
+        <a href="#" onclick="showSection('settingsSection', 'Settings')" class="hover:bg-blue-100 p-2 rounded">Settings</a>
+        <a href="login.html" class="hover:bg-blue-100 p-2 rounded">Log Out</a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col">
+      <header class="bg-white shadow p-4">
+        <h1 class="text-2xl font-semibold text-gray-800" id="pageTitle">Dashboard</h1>
+      </header>
+
+      <div class="flex-1 overflow-auto p-4 space-y-4" id="mainContent">
+        <!-- Dashboard Section -->
+        <div id="dashboardSection">
+          <div id="map" class="w-full h-96 rounded-lg shadow-lg mb-4"></div>
+
+          <!-- Stats Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+            <div class="bg-white p-4 rounded-lg shadow-md">
+              <h3 class="text-lg font-semibold">Total Bins</h3>
+              <p class="text-xl">120</p>
+            </div>
+            <div class="bg-white p-4 rounded-lg shadow-md">
+              <h3 class="text-lg font-semibold">Full Bins</h3>
+              <p class="text-xl">8</p>
+            </div>
+            <div class="bg-white p-4 rounded-lg shadow-md">
+              <h3 class="text-lg font-semibold">Active Trucks</h3>
+              <p class="text-xl">5</p>
+            </div>
+          </div>
+
+          <!-- Waste Management Overview -->
+          <div class="bg-white p-6 rounded-lg shadow-md mt-6">
+            <h2 class="text-xl font-bold mb-2 text-blue-700">Waste Management Overview</h2>
+            <p class="mb-2">
+              Effective waste management is essential for a clean and sustainable city. It involves the collection, segregation, transportation, processing, and disposal of waste in a safe and environmentally friendly way.
+            </p>
+            <p>
+              Our system uses smart sensors and IoT technology to monitor trash bin fill levels in real time, ensuring timely pickups and reducing overflow incidents.
+            </p>
+          </div>
+
+          <!-- New Feature: Route Optimization -->
+          <div class="bg-white p-6 rounded-lg shadow-md mt-6">
+            <h2 class="text-xl font-bold mb-2 text-green-700">New Feature: Route Optimization</h2>
+            <p class="mb-2">
+              Our latest upgrade introduces dynamic route optimization for waste collection trucks. This system calculates the most efficient route based on real-time bin status and truck locations, saving fuel and reducing collection time.
+            </p>
+            <p>
+              This not only lowers operational costs but also reduces traffic congestion and carbon emissions. By prioritizing full or nearly full bins, we improve efficiency and citizen satisfaction.
+            </p>
+          </div>
+        </div>
+
+        <!-- Trash Bins Section -->
+        <div id="trashSection" style="display: none;">
+          <div class="container mx-auto p-4">
+            <div class="bg-white p-4 rounded-lg shadow-md">
+              <div class="flex justify-between items-center mb-4">
+                <h3 class="text-2xl font-semibold text-blue-700">All Trash Bins</h3>
+                <button onclick="fetchBins()" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Refresh</button>
+              </div>
+              <div id="binsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <p class="text-gray-600">Loading bins...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Route Section -->
+        <div id="routeSection" style="display: none;">
+          <div class="container mx-auto p-4">
+            <div class="bg-white p-4 rounded-lg shadow-md">
+              <div class="flex justify-between items-center mb-4">
+                <h3 class="text-2xl font-semibold text-blue-700">Truck Members</h3>
+                <div class="flex space-x-2">
+                  <input id="memberSearch" type="text" placeholder="Search by name or email..." class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+                  <button onclick="fetchTruckMembers()" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Refresh</button>
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="min-w-full bg-gray-100 rounded-lg shadow-md">
+                  <thead>
+                    <tr class="bg-blue-700 text-white">
+                      <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Name</th>
+                      <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Email</th>
+                    </tr>
+                  </thead>
+                  <tbody id="membersContainer" class="divide-y divide-gray-200">
+                    <tr><td colspan="2" class="px-6 py-4 text-gray-600">Loading members...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reports Section -->
+        <div id="reportsSection" style="display: none;">
+          <div class="container mx-auto p-4">
+            <div class="bg-white p-4 rounded-lg shadow-md">
+              <h3 class="text-2xl font-semibold text-blue-700 mb-4">Submit Your Complaint</h3>
+              <form id="complaintForm" class="space-y-4">
+                <div>
+                  <label for="complaintType" class="block text-sm font-medium text-gray-700">Complaint Type</label>
+                  <select id="complaintType" class="w-full p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    <option value="bin">Trash Bin</option>
+                    <option value="truck">Truck</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="complaintDescription" class="block text-sm font-medium text-gray-700">Complaint Description</label>
+                  <textarea id="complaintDescription" class="w-full p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600" rows="4" placeholder="Describe the issue..."></textarea>
+                </div>
+                <div>
+                  <label for="complaintLocation" class="block text-sm font-medium text-gray-700">Location</label>
+                  <input id="complaintLocation" type="text" class="w-full p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600" placeholder="e.g., MG Road">
+                </div>
+                <div class="text-center">
+                  <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Submit Complaint</button>
+                </div>
+                <div id="formMessage" class="text-center hidden"></div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings Section -->
+        <div id="settingsSection" style="display: none;">
+          <div class="bg-white p-4 rounded-lg shadow-md">
+            <h3 class="text-2xl font-semibold text-blue-700 mb-4">User Settings</h3>
+            <form class="space-y-4">
+              <div>
+                <label for="username" class="block text-sm font-medium text-gray-700">Username</label>
+                <input id="username" type="text" class="w-full p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600" />
+              </div>
+              <div>
+                <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
+                <input id="email" type="email" class="w-full p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600" />
+              </div>
+              <div class="text-center">
+                <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Save Settings</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script Section -->
+  <script>
+    // Initialize Leaflet Map
+    const map = L.map('map').setView([12.9716, 77.5946], 13); // Bengaluru
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    const bins = [
+      { lat: 12.9716, lng: 77.5946, status: 'Full', id: 'Bin 1' },
+      { lat: 12.9746, lng: 77.5910, status: 'Half Full', id: 'Bin 2' },
+      { lat: 12.9690, lng: 77.6000, status: 'Empty', id: 'Bin 3' }
+    ];
+
+    bins.forEach(bin => {
+      const marker = L.marker([bin.lat, bin.lng]).addTo(map);
+      marker.bindPopup(`<b>${bin.id}</b><br>Status: ${bin.status}`);
+    });
+
+    const trucks = [
+      { lat: 12.9680, lng: 77.5940, id: 'Truck 1', status: 'On Route' },
+      { lat: 12.9760, lng: 77.5980, id: 'Truck 2', status: 'Idle' }
+    ];
+
+    trucks.forEach(truck => {
+      const marker = L.marker([truck.lat, truck.lng], {
+        icon: L.icon({
+          iconUrl: 'https://i.postimg.cc/3wS4wXvp/garbage-truck.png',
+          iconSize: [25, 25],
+        })
+      }).addTo(map);
+      marker.bindPopup(`<b>${truck.id}</b><br>Status: ${truck.status}`);
+    });
+
+    // Section Switcher
+    function showSection(sectionId, title) {
+      document.getElementById("pageTitle").innerText = title;
+      const sections = ["dashboardSection", "trashSection", "routeSection", "reportsSection", "settingsSection"];
+      sections.forEach(id => {
+        document.getElementById(id).style.display = (id === sectionId) ? "block" : "none";
+      });
+
+      if (sectionId === "dashboardSection") {
+        setTimeout(() => {
+          map.invalidateSize(); // Force map to resize correctly
+        }, 100);
+      }
+    }
+
+    // Load default view
+    window.onload = () => {
+      showSection("dashboardSection", "Dashboard");
+    };
+
+    // Function to fetch bins
+    async function fetchBins() {
+      const binsContainer = document.getElementById('binsContainer');
+      binsContainer.innerHTML = '<p class="text-gray-600">Loading bins...</p>';
+
+      try {
+        const response = await fetch('get_bins.php');
+        if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+        const bins = await response.json();
+
+        binsContainer.innerHTML = '';
+        if (bins.length === 0) {
+          binsContainer.innerHTML = '<p class="text-gray-600">No bins found.</p>';
+          return;
+        }
+
+        bins.forEach(bin => {
+          let statusClass, statusText;
+          if (bin.status === 'Full') {
+            statusClass = 'bg-red-100 text-red-800';
+            statusText = 'Full';
+          } else if (bin.status === 'Half Full') {
+            statusClass = 'bg-yellow-100 text-yellow-800';
+            statusText = 'Half Full';
+          } else {
+            statusClass = 'bg-green-100 text-green-800';
+            statusText = 'Empty';
+          }
+
+          const binCard = `
+            <div class="bg-gray-100 p-4 rounded-lg shadow-md">
+              <h4 class="text-lg font-semibold">Bin ${bin.id}</h4>
+              <p>Location: ${bin.location}</p>
+              <span class="px-3 py-1 text-xs font-medium rounded-full ${statusClass}">${statusText}</span>
+            </div>
+          `;
+          binsContainer.innerHTML += binCard;
+        });
+      } catch (error) {
+        console.error('Error fetching bins:', error);
+        binsContainer.innerHTML = `
+          <div class="text-red-600 p-4">
+            <p>Error loading bins: ${error.message}</p>
+            <button onclick="fetchBins()" class="mt-2 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">Retry</button>
+          </div>
+        `;
+      }
+    }
+
+    let allMembers = [];
+
+    // Function to render truck members
+    function renderMembers(members) {
+      const membersContainer = document.getElementById('membersContainer');
+      membersContainer.innerHTML = '';
+
+      if (members.length === 0) {
+        membersContainer.innerHTML = '<tr><td colspan="2" class="px-6 py-4 text-gray-600">No members found.</td></tr>';
+        return;
+      }
+
+      members.forEach((member, index) => {
+        const rowClass = index % 2 === 0 ? 'bg-white' : 'bg-gray-50';
+        const memberRow = `
+          <tr class="${rowClass} hover:bg-gray-100">
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${member.name}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${member.email}</td>
+          </tr>
+        `;
+        membersContainer.innerHTML += memberRow;
+      });
+    }
+
+    // Function to fetch truck members
+    async function fetchTruckMembers() {
+      const membersContainer = document.getElementById('membersContainer');
+      membersContainer.innerHTML = '<tr><td colspan="2" class="px-6 py-4 text-gray-600">Loading members...</td></tr>';
+
+      try {
+        const response = await fetch('get_truck_members.php');
+        if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+        allMembers = await response.json();
+        renderMembers(allMembers);
+      } catch (error) {
+        console.error('Error fetching truck members:', error);
+        membersContainer.innerHTML = `
+          <tr>
+            <td colspan="2" class="px-6 py-4 text-red-600">
+              Error loading truck members: ${error.message}
+              <button onclick="fetchTruckMembers()" class="ml-2 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">Retry</button>
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    // Search functionality for truck members
+    document.getElementById('memberSearch').addEventListener('input', (e) => {
+      const searchTerm = e.target.value.toLowerCase();
+      const filteredMembers = allMembers.filter(member =>
+        member.name.toLowerCase().includes(searchTerm) ||
+        member.email.toLowerCase().includes(searchTerm)
+      );
+      renderMembers(filteredMembers);
+    });
+
+    // Handle complaint form submission
+    document.getElementById('complaintForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formMessage = document.getElementById('formMessage');
+      formMessage.classList.remove('text-green-600', 'text-red-600', 'hidden');
+
+      const complaintType = document.getElementById('complaintType').value;
+      const description = document.getElementById('complaintDescription').value.trim();
+      const location = document.getElementById('complaintLocation').value.trim();
+
+      // Client-side validation
+      if (!description || !location) {
+        formMessage.classList.add('text-red-600');
+        formMessage.textContent = 'Please fill in all fields.';
+        formMessage.classList.remove('hidden');
+        return;
+      }
+
+      const payload = { complaintType, description, location };
+      console.log('Submitting complaint:', payload); // Debug payload
+
+      try {
+        const response = await fetch('submit_complaint.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+        console.log('Server response:', result); // Debug response
+
+        if (response.ok) {
+          formMessage.classList.add('text-green-600');
+          formMessage.textContent = result.message;
+          document.getElementById('complaintForm').reset();
+        } else {
+          formMessage.classList.add('text-red-600');
+          formMessage.textContent = result.error || 'Failed to submit complaint.';
+        }
+      } catch (error) {
+        console.error('Error submitting complaint:', error);
+        formMessage.classList.add('text-red-600');
+        formMessage.textContent = `Error submitting complaint: ${error.message}`;
+      }
+
+      formMessage.classList.remove('hidden');
+      setTimeout(() => formMessage.classList.add('hidden'), 5000);
+    });
+
+    // Fetch data when the page loads
+    document.addEventListener('DOMContentLoaded', () => {
+      fetchBins();
+      fetchTruckMembers();
+    });
+  </script>
+</body>
+</html>

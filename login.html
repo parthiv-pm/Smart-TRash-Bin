@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Trashbin Admin Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .glass-effect {
+            background: rgba(18, 111, 197, 0.295);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(138, 21, 247, 0.2);
+        }
+        .input-field {
+            transition: all 0.3s ease;
+        }
+        .input-field:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        .btn-hover {
+            transition: transform 0.2s ease, background-color 0.3s ease;
+        }
+        .btn-hover:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="bg-cover bg-center h-screen flex items-center justify-center" style="background-image: url('https://i.postimg.cc/8zWSMq3G/Garbage-sorting-set.jpg')">
+    <div class="w-full max-w-sm p-6 glass-effect rounded-2xl shadow-xl">
+        <!-- Login Form -->
+        <div id="loginSection">
+            <h2 class="text-3xl font-extrabold text-center text-white mb-8 drop-shadow-md">Login</h2>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="mb-5">
+                    <label for="username" class="block text-sm font-medium text-white mb-2">Username</label>
+                    <input type="text" id="username" name="username" class="w-full p-3 bg-gray-100/80 text-gray-800 rounded-lg input-field focus:outline-none" placeholder="Enter username" required>
+                </div>
+                <div class="mb-6">
+                    <label for="password" class="block text-sm font-medium text-white mb-2">Password</label>
+                    <input type="password" id="password" name="password" class="w-full p-3 bg-gray-100/80 text-gray-800 rounded-lg input-field focus:outline-none" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-green-500 to-teal-600 text-white p-3 rounded-lg font-semibold btn-hover">Login</button>
+            </form>
+            <p id="errorMessage" class="text-red-400 text-center mt-4 hidden text-sm">Invalid username or password</p>
+            <div class="text-center mt-4 space-y-2">
+                <a href="#" id="forgotPassword" class="block text-blue-800 hover:text-blue-600 text-sm" onclick="showForgotPassword()">Forgot Password</a>
+                <a href="#" id="showSignUp" class="block text-blue-800 hover:text-blue-600 text-sm" onclick="toggleForm('signUp')">Create an Account</a>
+            </div>
+        </div>
+
+        <!-- Sign Up Form -->
+        <div id="signUpSection" class="hidden">
+            <h2 class="text-3xl font-extrabold text-center text-white mb-8 drop-shadow-md">Sign Up</h2>
+            <form id="signUpForm" onsubmit="handleSignUp(event)">
+                <div class="mb-5">
+                    <label for="signUpUsername" class="block text-sm font-medium text-white mb-2">Username</label>
+                    <input type="text" id="signUpUsername" name="signUpUsername" class="w-full p-3 bg-gray-100/80 text-gray-800 rounded-lg input-field focus:outline-none" placeholder="Enter username" required>
+                </div>
+                <div class="mb-5">
+                    <label for="signUpEmail" class="block text-sm font-medium text-white mb-2">Email</label>
+                    <input type="email" id="signUpEmail" name="signUpEmail" class="w-full p-3 bg-gray-100/80 text-gray-800 rounded-lg input-field focus:outline-none" placeholder="Enter email" required>
+                </div>
+                <div class="mb-6">
+                    <label for="signUpPassword" class="block text-sm font-medium text-white mb-2">Password</label>
+                    <input type="password" id="signUpPassword" name="signUpPassword" class="w-full p-3 bg-gray-100/80 text-gray-800 rounded-lg input-field focus:outline-none" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-green-500 to-teal-600 text-white p-3 rounded-lg font-semibold btn-hover">Sign Up</button>
+            </form>
+            <p id="signUpErrorMessage" class="text-red-400 text-center mt-4 hidden text-sm">Error during sign-up</p>
+            <div class="text-center mt-4">
+                <a href="#" id="showLogin" class="text-blue-800 hover:text-blue-600 text-sm" onclick="toggleForm('login')">Back to Login</a>
+            </div>
+        </div>
+
+        <!-- Forgot Password Form -->
+        <div id="forgotPasswordSection" class="hidden">
+            <h2 class="text-3xl font-extrabold text-center text-white mb-8 drop-shadow-md">Reset Password</h2>
+            <form id="forgotPasswordForm" onsubmit="handleForgotPassword(event)">
+                <div class="mb-5">
+                    <label for="forgotEmail" class="block text-sm font-medium text-white mb-2">Email</label>
+                    <input type="email" id="forgotEmail" name="forgotEmail" class="w-full p-3 bg-gray-100/80 text-gray-800 rounded-lg input-field focus:outline-none" placeholder="Enter your email" required>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-green-500 to-teal-600 text-white p-3 rounded-lg font-semibold btn-hover">Send Reset Link</button>
+            </form>
+            <p id="forgotErrorMessage" class="text-red-400 text-center mt-4 hidden text-sm">Error sending reset link</p>
+            <div class="text-center mt-4">
+                <a href="#" id="backToLogin" class="text-blue-800 hover:text-blue-600 text-sm" onclick="toggleForm('login')">Back to Login</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorMessage = document.getElementById('errorMessage');
+
+            const payload = { username, password };
+            console.log('Login payload:', payload);
+
+            try {
+                const response = await fetch('http://localhost/smart_trashbin/smart_trashbin/login.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                console.log('Login response:', result, 'Status:', response.status);
+
+                if (response.ok) {
+                    errorMessage.classList.add('hidden');
+                    if (result.role === 'admin') {
+                        window.location.href = 'adashboard.html';
+                    } else {
+                        window.location.href = 'udashboard.html';
+                    }
+                    alert('Login successful! Redirecting...');
+                } else {
+                    errorMessage.textContent = result.error || 'Invalid username or password';
+                    errorMessage.classList.remove('hidden');
+                    console.log('Login failed with status:', response.status, 'Response:', result);
+                }
+            } catch (error) {
+                console.error('Login fetch error:', error.message, error.stack);
+                errorMessage.textContent = `Error connecting to server: ${error.message}`;
+                errorMessage.classList.remove('hidden');
+            }
+        }
+
+        async function handleSignUp(event) {
+            event.preventDefault();
+            const username = document.getElementById('signUpUsername').value;
+            const email = document.getElementById('signUpEmail').value;
+            const password = document.getElementById('signUpPassword').value;
+            const errorMessage = document.getElementById('signUpErrorMessage');
+
+            if (!username || !email || password.length < 6) {
+                errorMessage.textContent = 'Please provide a valid username, email, and password (min 6 characters).';
+                errorMessage.classList.remove('hidden');
+                return;
+            }
+
+            const payload = { username, email, password };
+            console.log('Sign-up payload:', payload);
+
+            try {
+                const response = await fetch('http://localhost/smart_trashbin/smart_trashbin/signup.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                console.log('Sign-up response:', result, 'Status:', response.status);
+
+                if (response.ok) {
+                    errorMessage.classList.add('hidden');
+                    alert('Sign-up successful! Please log in with your new credentials.');
+                    toggleForm('login');
+                } else {
+                    errorMessage.textContent = result.error || 'Error during sign-up';
+                    errorMessage.classList.remove('hidden');
+                    console.log('Sign-up failed with status:', response.status, 'Response:', result);
+                }
+            } catch (error) {
+                console.error('Sign-up fetch error:', error.message, error.stack);
+                errorMessage.textContent = `Error connecting to server: ${error.message}`;
+                errorMessage.classList.remove('hidden');
+            }
+        }
+
+        function handleForgotPassword(event) {
+            event.preventDefault();
+            const email = document.getElementById('forgotEmail').value;
+            const errorMessage = document.getElementById('forgotErrorMessage');
+
+            if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                errorMessage.classList.add('hidden');
+                alert(`A password reset link has been sent to ${email}.`);
+                toggleForm('login');
+                // TODO: Add backend logic to send reset email
+            } else {
+                errorMessage.textContent = 'Please enter a valid email address.';
+                errorMessage.classList.remove('hidden');
+            }
+        }
+
+        function toggleForm(section) {
+            const loginSection = document.getElementById('loginSection');
+            const signUpSection = document.getElementById('signUpSection');
+            const forgotPasswordSection = document.getElementById('forgotPasswordSection');
+
+            loginSection.classList.add('hidden');
+            signUpSection.classList.add('hidden');
+            forgotPasswordSection.classList.add('hidden');
+
+            if (section === 'login') {
+                loginSection.classList.remove('hidden');
+            } else if (section === 'signUp') {
+                signUpSection.classList.remove('hidden');
+            } else if (section === 'forgot') {
+                forgotPasswordSection.classList.remove('hidden');
+            }
+        }
+
+        function showForgotPassword() {
+            toggleForm('forgot');
+        }
+    </script>
+</body>
+</html>
